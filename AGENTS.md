@@ -42,6 +42,7 @@ Always use the provided Docker environment for consistent behavior, and run ever
     - Source: `resources/js/index.js` (imports `resources/css/index.css`)
     - Output: `dist/components/diff-entry.js`, `dist/diff-entry.css`
 - `dist/` is committed. Always rebuild and commit it after changing JS/CSS. CI fails when it is stale.
+- Dependabot's npm pull requests are the exception: the `Rebuild dist for Dependabot` workflow (`.github/workflows/dependabot-dist.yml`) rebuilds and commits `dist/` for them.
 
 ## Coding Rules
 
