@@ -13,4 +13,10 @@ updates:
   - package-ecosystem: "npm" # See documentation for possible values
     directory: "/" # Location of package manifests
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    # vite and diff2html both change dist/, so update them in a single pull request.
+    # The "Rebuild dist for Dependabot" workflow commits the rebuilt dist/ to it.
+    groups:
+      npm-dependencies:
+        patterns:
+          - "*"

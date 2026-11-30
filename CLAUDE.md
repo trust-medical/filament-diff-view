@@ -43,5 +43,9 @@ docker exec filament-app npm ci && docker exec filament-app npm run build    # r
 - Keep `sebastian/diff` at `^6.0|^7.0|^8.0`. It is shared with PHPUnit in consumer apps, so narrowing the range breaks installs on PHPUnit 11/12 (Pest 3/4) projects. CI runs one job against sebastian/diff 6.
 - CI (`.github/workflows/tests.yml`) tests PHP 8.4/8.5 × Filament 4/5 × Laravel 12/13 (Testbench 10/11). Code must work with both Livewire 3 (Filament 4) and Livewire 4 (Filament 5).
 - `dist/` and `package-lock.json` are committed. The `assets` CI job rebuilds with `npm ci` and fails if `dist/` changes.
+- Dependabot's npm pull requests (monthly, grouped into one PR) get `dist/` rebuilt automatically by `.github/workflows/dependabot-dist.yml`.
+  - The build runs in a read-only job. A separate job with write access only downloads the built `dist/`, commits it to the PR branch and never runs npm. Keep this split: the build executes code from the newly updated packages.
+  - Pushes made with `GITHUB_TOKEN` do not trigger workflows, so the commit job dispatches `tests.yml`. Keep the `workflow_dispatch` trigger in `tests.yml`.
+  - After this bot commit, Dependabot no longer rebases the PR on its own. If it conflicts, comment `@dependabot recreate`; the workflow then rebuilds `dist/` again.
 - `.gitattributes` export-ignores everything that is not needed at runtime. Only `src/`, `config/`, `resources/views/`, `dist/`, `composer.json` and the top-level docs ship. When adding a runtime file elsewhere, update `.gitattributes`.
 - The version is tracked in the `version` field of `composer.json` (currently 2.1.0) and in CHANGELOG.md. User-facing behavior changes also need an entry in the README "Upgrading" section.
