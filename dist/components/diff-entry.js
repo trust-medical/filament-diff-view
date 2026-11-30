@@ -1,9 +1,9 @@
 // \0rolldown/runtime.js
 var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescriptor, r = Object.getOwnPropertyNames, i = Object.getPrototypeOf, a = Object.prototype.hasOwnProperty, o = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e = null), t.exports), s = (e, i, o, s) => {
-	if (i && typeof i == "object" || typeof i == "function") for (var c = r(i), l = 0, u = c.length, d; l < u; l++) d = c[l], !a.call(e, d) && d !== o && t(e, d, {
-		get: ((e) => i[e]).bind(null, d),
-		enumerable: !(s = n(i, d)) || s.enumerable
-	});
+	if (i && typeof i == "object" || typeof i == "function") for (let c of r(i)) !a.call(e, c) && c !== o && (s = n(i, c), t(e, c, {
+		get: s && s.get && !s.configurable ? s.get : () => i[c],
+		enumerable: !s || s.enumerable
+	}));
 	return e;
 }, c = (n, r, o) => (o = n == null ? {} : e(i(n)), s(r || !n || !n.__esModule || !a.call(n, "default") ? t(o, "default", {
 	value: n,
@@ -40,7 +40,7 @@ function _(e) {
 	return i;
 }
 function v(e) {
-	let t = e.length, n = -Infinity;
+	let t = e.length, n = -1e400;
 	for (let r = 0; r < t; r++) n = Math.max(n, e[r]);
 	return n;
 }
@@ -175,12 +175,12 @@ var w = class {
 			else return e;
 		}, a = t.length, o = e.length, s = 1, c = a + o;
 		n.maxEditLength != null && (c = Math.min(c, n.maxEditLength));
-		let l = n.timeout ?? Infinity, u = Date.now() + l, d = [{
+		let l = n.timeout ?? 1e400, u = Date.now() + l, d = [{
 			oldPos: -1,
 			lastComponent: void 0
 		}], f = this.extractCommon(d[0], t, e, 0, n);
 		if (d[0].oldPos + 1 >= o && f + 1 >= a) return i(this.buildValues(d[0].lastComponent, t, e));
-		let p = -Infinity, m = Infinity, h = () => {
+		let p = -1e400, m = 1e400, h = () => {
 			for (let r = Math.max(p, -s); r <= Math.min(m, s); r += 2) {
 				let s, c = d[r - 1], l = d[r + 1];
 				c && (d[r - 1] = void 0);
@@ -530,7 +530,7 @@ function L(e) {
 }
 function R(e) {
 	function t(t, n, r = /* @__PURE__ */ new Map()) {
-		let i = Infinity, a;
+		let i = 1e400, a;
 		for (let o = 0; o < t.length; ++o) for (let s = 0; s < n.length; ++s) {
 			let c = JSON.stringify([t[o], n[s]]), l;
 			r.has(c) && (l = r.get(c)) || (l = e(t[o], n[s]), r.set(c, l)), l < i && (i = l, a = {
