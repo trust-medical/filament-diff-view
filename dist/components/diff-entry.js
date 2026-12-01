@@ -26,33 +26,40 @@ var u = {
 (function(e) {
 	e.AUTO = "auto", e.DARK = "dark", e.LIGHT = "light";
 })(p ||= {});
-// node_modules/diff2html/lib-esm/utils.js
-var m = RegExp("[-\\[\\]\\/\\{\\}\\(\\)\\*\\+\\?\\.\\\\\\^\\$\\|]", "g");
-function h(e) {
-	return e.replace(m, "\\$&");
-}
-function g(e) {
-	return e && e.replace(/\\/g, "/");
-}
-function _(e) {
-	let t, n, r, i = 0;
-	for (t = 0, r = e.length; t < r; t++) n = e.charCodeAt(t), i = (i << 5) - i + n, i |= 0;
-	return i;
-}
-function v(e) {
-	let t = e.length, n = -1e400;
-	for (let r = 0; r < t; r++) n = Math.max(n, e[r]);
-	return n;
-}
 // node_modules/diff2html/lib-esm/diff-parser.js
-function y(e, t) {
+function m(e, t) {
 	let n = e.split(".");
 	return n.length > 1 ? n[n.length - 1] : t;
 }
-function b(e, t) {
+function h(e, t) {
 	return t.reduce((t, n) => t || e.startsWith(n), !1);
 }
-var x = [
+var g = /"(?:[^"\\]|\\.)*"/, _ = `${g.source}|[a-ciow]/[^"]+`, v = `${g.source}|[^"]+`, y = RegExp(`^diff --git (${_}) (${_})$`), b = RegExp(`^Binary files (${_}) and (${_}) differ$`), x = RegExp(`^Binary files (${v}) and (${v}) differ$`), S = {
+	a: "\x07",
+	b: "\b",
+	t: "	",
+	n: "\n",
+	v: "\v",
+	f: "\f",
+	r: "\r",
+	"\"": "\"",
+	"\\": "\\"
+};
+function C(e) {
+	return e.length >= 2 && e.startsWith("\"") && e.endsWith("\"");
+}
+function w(e) {
+	return C(e) ? e.slice(1, -1).replace(/(?:\\[0-3][0-7]{2})+|\\([abtnvfr"\\])/g, (e, t) => {
+		if (t !== void 0) return S[t];
+		let n = e.replace(/\\([0-3][0-7]{2})/g, (e, t) => `%${parseInt(t, 8).toString(16).padStart(2, "0")}`);
+		try {
+			return decodeURIComponent(n);
+		} catch {
+			return e;
+		}
+	}) : e;
+}
+var T = [
 	"a/",
 	"b/",
 	"i/",
@@ -60,33 +67,31 @@ var x = [
 	"c/",
 	"o/"
 ];
-function S(e, t, n) {
-	let r = n === void 0 ? x : [...x, n], [, i = ""] = RegExp(t ? `^${h(t)} "?(.+?)"?$` : "^\"?(.+?)\"?$").exec(e) || [], a = r.find((e) => i.indexOf(e) === 0);
-	return (a ? i.slice(a.length) : i).replace(/\s+\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)? [+-]\d{4}.*$/, "");
+function E(e, t) {
+	let n = t === void 0 ? T : [...T, t], r = w(e), i = n.find((e) => r.startsWith(e));
+	return i ? r.slice(i.length) : r;
 }
-function C(e, t) {
-	return S(e, "---", t);
-}
-function ee(e, t) {
-	return S(e, "+++", t);
+function ee(e, t, n) {
+	let r = e.slice(4);
+	return r.endsWith("	") ? r = r.slice(0, -1) : !t && !C(r) && (r = r.replace(/\s+\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)? [+-]\d{4}.*$/, "")), E(r, n);
 }
 function te(e, t = {}) {
-	let n = [], r = null, i = null, a = null, o = null, s = null, c = null, u = null, d = "--- ", f = "+++ ", p = /^old mode (\d{6})/, m = /^new mode (\d{6})/, h = /^deleted file mode (\d{6})/, g = /^new file mode (\d{6})/, _ = /^copy from "?(.+)"?/, v = /^copy to "?(.+)"?/, x = /^rename from "?(.+)"?/, te = /^rename to "?(.+)"?/, w = /^similarity index (\d+)%/, ne = /^dissimilarity index (\d+)%/, re = /^index ([\da-z]+)\.\.([\da-z]+)\s*(\d{6})?/, T = /^Binary files (.*) and (.*) differ/, E = /^GIT binary patch/, D = /^index ([\da-z]+),([\da-z]+)\.\.([\da-z]+)/, O = /^mode (\d{6}),(\d{6})\.\.(\d{6})/, k = /^new file mode (\d{6})/, A = /^deleted file mode (\d{6}),(\d{6})/, j = e.replace(/\\ No newline at end of file/g, "").replace(/\r\n?/g, "\n").split("\n");
-	function M() {
+	let n = [], r = null, i = null, a = null, o = null, s = null, c = null, u = null, d = "--- ", f = "+++ ", p = /^old mode (\d{6})/, g = /^new mode (\d{6})/, _ = /^deleted file mode (\d{6})/, v = /^new file mode (\d{6})/, S = /^copy from (.+)/, C = /^copy to (.+)/, T = /^rename from (.+)/, te = /^rename to (.+)/, D = /^similarity index (\d+)%/, ne = /^dissimilarity index (\d+)%/, re = /^index ([\da-z]+)\.\.([\da-z]+)\s*(\d{6})?/, O = /^GIT binary patch/, k = /^index ([\da-z]+),([\da-z]+)\.\.([\da-z]+)/, A = /^mode (\d{6}),(\d{6})\.\.(\d{6})/, j = /^new file mode (\d{6})/, M = /^deleted file mode (\d{6}),(\d{6})/, N = e.replace(/\r\n?/g, "\n").split("\n");
+	function P() {
 		i !== null && r !== null && (r.blocks.push(i), i = null);
 	}
-	function N() {
+	function ie() {
 		r !== null && (!r.oldName && c !== null && (r.oldName = c), !r.newName && u !== null && (r.newName = u), r.newName && (n.push(r), r = null)), c = null, u = null;
 	}
-	function P() {
-		M(), N(), r = {
+	function F() {
+		P(), ie(), r = {
 			blocks: [],
 			deletedLines: 0,
 			addedLines: 0
 		};
 	}
-	function F(e) {
-		M();
+	function I(e) {
+		P();
 		let t;
 		r !== null && ((t = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@.*/.exec(e)) ? (r.isCombined = !1, a = parseInt(t[1], 10), s = parseInt(t[2], 10)) : (t = /^@@@ -(\d+)(?:,\d+)? -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@@.*/.exec(e)) ? (r.isCombined = !0, a = parseInt(t[1], 10), o = parseInt(t[2], 10), s = parseInt(t[3], 10)) : (e.startsWith("@@") && console.error("Failed to parse lines, starting in 0!"), a = 0, s = 0, r.isCombined = !1)), i = {
 			lines: [],
@@ -96,7 +101,7 @@ function te(e, t = {}) {
 			header: e
 		};
 	}
-	function ie(e) {
+	function L(e) {
 		if (r === null || i === null || a === null || s === null) return;
 		let t = { content: e }, n = r.isCombined ? [
 			"+ ",
@@ -107,60 +112,60 @@ function te(e, t = {}) {
 			" -",
 			"--"
 		] : ["-"];
-		b(e, n) ? (r.addedLines++, t.type = l.INSERT, t.oldNumber = void 0, t.newNumber = s++) : b(e, o) ? (r.deletedLines++, t.type = l.DELETE, t.oldNumber = a++, t.newNumber = void 0) : (t.type = l.CONTEXT, t.oldNumber = a++, t.newNumber = s++), i.lines.push(t);
+		h(e, n) ? (r.addedLines++, t.type = l.INSERT, t.oldNumber = void 0, t.newNumber = s++) : h(e, o) ? (r.deletedLines++, t.type = l.DELETE, t.oldNumber = a++, t.newNumber = void 0) : (t.type = l.CONTEXT, t.oldNumber = a++, t.newNumber = s++), i.lines.push(t);
 	}
 	function ae(e, t) {
 		let n = t;
-		for (; n < j.length - 3;) {
+		for (; n < N.length - 3;) {
 			if (e.startsWith("diff")) return !1;
-			if (j[n].startsWith(d) && j[n + 1].startsWith(f) && j[n + 2].startsWith("@@")) return !0;
+			if (N[n].startsWith(d) && N[n + 1].startsWith(f) && N[n + 2].startsWith("@@")) return !0;
 			n++;
 		}
 		return !1;
 	}
-	return j.forEach((e, a) => {
-		if (!e || e.startsWith("*")) return;
-		let o, s = j[a - 1], l = j[a + 1], b = j[a + 2];
+	return N.forEach((e, a) => {
+		if (!e || e.startsWith("*") || e.startsWith("\\ ")) return;
+		let o, s = N[a - 1], l = N[a + 1], h = N[a + 2];
 		if (e.startsWith("diff --git") || e.startsWith("diff --combined")) {
-			if (P(), (o = /^diff --git "?([a-ciow]\/.+)"? "?([a-ciow]\/.+)"?/.exec(e)) && (c = S(o[1], void 0, t.dstPrefix), u = S(o[2], void 0, t.srcPrefix)), r === null) throw Error("Where is my file !!!");
+			if (F(), (o = y.exec(e)) && (c = E(o[1], t.srcPrefix), u = E(o[2], t.dstPrefix)), r === null) throw Error("Where is my file !!!");
 			r.isGitDiff = !0;
 			return;
 		}
 		if (e.startsWith("Binary files") && !r?.isGitDiff) {
-			if (P(), (o = /^Binary files "?([a-ciow]\/.+)"? and "?([a-ciow]\/.+)"? differ/.exec(e)) && (c = S(o[1], void 0, t.dstPrefix), u = S(o[2], void 0, t.srcPrefix)), r === null) throw Error("Where is my file !!!");
+			if (F(), (o = b.exec(e)) && (c = E(o[1], t.srcPrefix), u = E(o[2], t.dstPrefix)), r === null) throw Error("Where is my file !!!");
 			r.isBinary = !0;
 			return;
 		}
-		if ((!r || !r.isGitDiff && r && e.startsWith(d) && l.startsWith(f) && b.startsWith("@@")) && P(), r?.isTooBig) return;
+		if ((!r || !r.isGitDiff && r && e.startsWith(d) && l.startsWith(f) && h.startsWith("@@")) && F(), r?.isTooBig) return;
 		if (r && (typeof t.diffMaxChanges == "number" && r.addedLines + r.deletedLines > t.diffMaxChanges || typeof t.diffMaxLineLength == "number" && e.length > t.diffMaxLineLength)) {
-			r.isTooBig = !0, r.addedLines = 0, r.deletedLines = 0, r.blocks = [], i = null, F(typeof t.diffTooBigMessage == "function" ? t.diffTooBigMessage(n.length) : "Diff too big to be displayed");
+			r.isTooBig = !0, r.addedLines = 0, r.deletedLines = 0, r.blocks = [], i = null, I(typeof t.diffTooBigMessage == "function" ? t.diffTooBigMessage(n.length) : "Diff too big to be displayed");
 			return;
 		}
 		if (e.startsWith(d) && l.startsWith(f) || e.startsWith(f) && s.startsWith(d)) {
-			if (r && !r.oldName && e.startsWith("--- ") && (o = C(e, t.srcPrefix))) {
-				r.oldName = o, r.language = y(r.oldName, r.language);
+			if (r && !r.oldName && e.startsWith("--- ") && (o = ee(e, r.isGitDiff, t.srcPrefix))) {
+				r.oldName = o, r.language = m(r.oldName, r.language);
 				return;
 			}
-			if (r && !r.newName && e.startsWith("+++ ") && (o = ee(e, t.dstPrefix))) {
-				r.newName = o, r.language = y(r.newName, r.language);
+			if (r && !r.newName && e.startsWith("+++ ") && (o = ee(e, r.isGitDiff, t.dstPrefix))) {
+				r.newName = o, r.language = m(r.newName, r.language);
 				return;
 			}
 		}
 		if (r && (e.startsWith("@@") || r.isGitDiff && r.oldName && r.newName && !i)) {
-			F(e);
+			I(e);
 			return;
 		}
 		if (i && (e.startsWith("+") || e.startsWith("-") || e.startsWith(" "))) {
-			ie(e);
+			L(e);
 			return;
 		}
-		let M = !ae(e, a);
+		let P = !ae(e, a);
 		if (r === null) throw Error("Where is my file !!!");
-		(o = p.exec(e)) ? r.oldMode = o[1] : (o = m.exec(e)) ? r.newMode = o[1] : (o = h.exec(e)) ? (r.deletedFileMode = o[1], r.isDeleted = !0) : (o = g.exec(e)) ? (r.newFileMode = o[1], r.isNew = !0) : (o = _.exec(e)) ? (M && (r.oldName = o[1]), r.isCopy = !0) : (o = v.exec(e)) ? (M && (r.newName = o[1]), r.isCopy = !0) : (o = x.exec(e)) ? (M && (r.oldName = o[1]), r.isRename = !0) : (o = te.exec(e)) ? (M && (r.newName = o[1]), r.isRename = !0) : (o = T.exec(e)) ? (r.isBinary = !0, r.oldName = S(o[1], void 0, t.srcPrefix), r.newName = S(o[2], void 0, t.dstPrefix), F("Binary file")) : E.test(e) ? (r.isBinary = !0, F(e)) : (o = w.exec(e)) ? r.unchangedPercentage = parseInt(o[1], 10) : (o = ne.exec(e)) ? r.changedPercentage = parseInt(o[1], 10) : (o = re.exec(e)) ? (r.checksumBefore = o[1], r.checksumAfter = o[2], o[3] && (r.mode = o[3])) : (o = D.exec(e)) ? (r.checksumBefore = [o[2], o[3]], r.checksumAfter = o[1]) : (o = O.exec(e)) ? (r.oldMode = [o[2], o[3]], r.newMode = o[1]) : (o = k.exec(e)) ? (r.newFileMode = o[1], r.isNew = !0) : (o = A.exec(e)) && (r.deletedFileMode = o[1], r.isDeleted = !0);
-	}), M(), N(), n;
+		(o = p.exec(e)) ? r.oldMode = o[1] : (o = g.exec(e)) ? r.newMode = o[1] : (o = _.exec(e)) ? (r.deletedFileMode = o[1], r.isDeleted = !0) : (o = v.exec(e)) ? (r.newFileMode = o[1], r.isNew = !0) : (o = S.exec(e)) ? (P && (r.oldName = w(o[1])), r.isCopy = !0) : (o = C.exec(e)) ? (P && (r.newName = w(o[1])), r.isCopy = !0) : (o = T.exec(e)) ? (P && (r.oldName = w(o[1])), r.isRename = !0) : (o = te.exec(e)) ? (P && (r.newName = w(o[1])), r.isRename = !0) : (o = x.exec(e)) ? (r.isBinary = !0, r.oldName = E(o[1], t.srcPrefix), r.newName = E(o[2], t.dstPrefix), I("Binary file")) : O.test(e) ? (r.isBinary = !0, I(e)) : (o = D.exec(e)) ? r.unchangedPercentage = parseInt(o[1], 10) : (o = ne.exec(e)) ? r.changedPercentage = parseInt(o[1], 10) : (o = re.exec(e)) ? (r.checksumBefore = o[1], r.checksumAfter = o[2], o[3] && (r.mode = o[3])) : (o = k.exec(e)) ? (r.checksumBefore = [o[2], o[3]], r.checksumAfter = o[1]) : (o = A.exec(e)) ? (r.oldMode = [o[2], o[3]], r.newMode = o[1]) : (o = j.exec(e)) ? (r.newFileMode = o[1], r.isNew = !0) : (o = M.exec(e)) && (r.deletedFileMode = o[1], r.isDeleted = !0);
+	}), P(), ie(), n;
 }
 // node_modules/diff/libesm/diff/base.js
-var w = class {
+var D = class {
 	diff(e, t, n = {}) {
 		let r;
 		typeof n == "function" ? (r = n, n = {}) : "callback" in n && (r = n.callback);
@@ -288,41 +293,41 @@ var w = class {
 		}
 		return r;
 	}
-}, ne = new class extends w {}();
+}, ne = new class extends D {}();
 function re(e, t, n) {
 	return ne.diff(e, t, n);
 }
 // node_modules/diff/libesm/util/string.js
-function T(e, t) {
+function O(e, t) {
 	let n = 0;
 	for (; n < e.length && n < t.length; n++) if (e[n] != t[n]) return e.slice(0, n);
 	return e.slice(0, n);
 }
-function E(e, t) {
+function k(e, t) {
 	let n;
 	if (!e || !t || e[e.length - 1] != t[t.length - 1]) return "";
 	for (n = 0; n < e.length && n < t.length; n++) if (e[e.length - (n + 1)] != t[t.length - (n + 1)]) return e.slice(-n);
 	return e.slice(-n);
 }
-function D(e, t, n) {
+function A(e, t, n) {
 	if (e.slice(0, t.length) != t) throw Error(`string ${JSON.stringify(e)} doesn't start with prefix ${JSON.stringify(t)}; this is a bug`);
 	return n + e.slice(t.length);
 }
-function O(e, t, n) {
+function j(e, t, n) {
 	if (!t) return e + n;
 	if (e.slice(-t.length) != t) throw Error(`string ${JSON.stringify(e)} doesn't end with suffix ${JSON.stringify(t)}; this is a bug`);
 	return e.slice(0, -t.length) + n;
 }
-function k(e, t) {
-	return D(e, t, "");
-}
-function A(e, t) {
-	return O(e, t, "");
-}
-function j(e, t) {
-	return t.slice(0, M(e, t));
-}
 function M(e, t) {
+	return A(e, t, "");
+}
+function N(e, t) {
+	return j(e, t, "");
+}
+function P(e, t) {
+	return t.slice(0, ie(e, t));
+}
+function ie(e, t) {
 	let n = 0;
 	e.length > t.length && (n = e.length - t.length);
 	let r = t.length;
@@ -340,18 +345,18 @@ function M(e, t) {
 	}
 	return a;
 }
-function N(e) {
+function F(e) {
 	let t;
 	for (t = e.length - 1; t >= 0 && e[t].match(/\s/); t--);
 	return e.substring(t + 1);
 }
-function P(e) {
+function I(e) {
 	let t = e.match(/^\s*/);
 	return t ? t[0] : "";
 }
 // node_modules/diff/libesm/diff/word.js
-var F = "a-zA-Z0-9_\\u{AD}\\u{C0}-\\u{D6}\\u{D8}-\\u{F6}\\u{F8}-\\u{2C6}\\u{2C8}-\\u{2D7}\\u{2DE}-\\u{2FF}\\u{1E00}-\\u{1EFF}", ie = RegExp(`[${F}]+|\\s+|[^${F}]`, "ug");
-new class extends w {
+var L = "a-zA-Z0-9_\\u{AD}\\u{C0}-\\u{D6}\\u{D8}-\\u{F6}\\u{F8}-\\u{2C6}\\u{2C8}-\\u{2D7}\\u{2DE}-\\u{2FF}\\u{1E00}-\\u{1EFF}", ae = RegExp(`[${L}]+|\\s+|[^${L}]`, "ug");
+new class extends D {
 	equals(e, t, n) {
 		return n.ignoreCase && (e = e.toLowerCase(), t = t.toLowerCase()), e.trim() === t.trim();
 	}
@@ -365,7 +370,7 @@ new class extends w {
 				let e = t.segment;
 				n.length && /\s/.test(n[n.length - 1]) && /\s/.test(e) ? n[n.length - 1] += e : n.push(e);
 			}
-		} else n = e.match(ie) || [];
+		} else n = e.match(ae) || [];
 		let r = [], i = null;
 		return n.forEach((e) => {
 			/\s/.test(e) ? i == null ? r.push(e) : r.push(r.pop() + e) : i != null && /\s/.test(i) ? r[r.length - 1] == i ? r.push(r.pop() + e) : r.push(i + e) : r.push(e), i = e;
@@ -378,61 +383,61 @@ new class extends w {
 		if (!e || t.oneChangePerToken) return e;
 		let n = null, r = null, i = null;
 		return e.forEach((e) => {
-			e.added ? r = e : e.removed ? i = e : ((r || i) && ae(n, i, r, e), n = e, r = null, i = null);
-		}), (r || i) && ae(n, i, r, null), e;
+			e.added ? r = e : e.removed ? i = e : ((r || i) && oe(n, i, r, e), n = e, r = null, i = null);
+		}), (r || i) && oe(n, i, r, null), e;
 	}
 }();
-function ae(e, t, n, r) {
+function oe(e, t, n, r) {
 	if (t && n) {
-		let i = P(t.value), a = N(t.value), o = P(n.value), s = N(n.value);
+		let i = I(t.value), a = F(t.value), o = I(n.value), s = F(n.value);
 		if (e) {
-			let r = T(i, o);
-			e.value = O(e.value, o, r), t.value = k(t.value, r), n.value = k(n.value, r);
+			let r = O(i, o);
+			e.value = j(e.value, o, r), t.value = M(t.value, r), n.value = M(n.value, r);
 		}
 		if (r) {
-			let e = E(a, s);
-			r.value = D(r.value, s, e), t.value = A(t.value, e), n.value = A(n.value, e);
+			let e = k(a, s);
+			r.value = A(r.value, s, e), t.value = N(t.value, e), n.value = N(n.value, e);
 		}
 	} else if (n) {
 		if (e) {
-			let e = P(n.value);
+			let e = I(n.value);
 			n.value = n.value.substring(e.length);
 		}
 		if (r) {
-			let e = P(r.value);
+			let e = I(r.value);
 			r.value = r.value.substring(e.length);
 		}
 	} else if (e && r) {
-		let n = P(r.value), i = P(t.value), a = N(t.value), o = T(n, i);
-		t.value = k(t.value, o);
-		let s = E(k(n, o), a);
-		t.value = A(t.value, s), r.value = D(r.value, n, s), e.value = O(e.value, n, n.slice(0, n.length - s.length));
+		let n = I(r.value), i = I(t.value), a = F(t.value), o = O(n, i);
+		t.value = M(t.value, o);
+		let s = k(M(n, o), a);
+		t.value = N(t.value, s), r.value = A(r.value, n, s), e.value = j(e.value, n, n.slice(0, n.length - s.length));
 	} else if (r) {
-		let e = P(r.value), n = j(N(t.value), e);
-		t.value = A(t.value, n);
+		let e = I(r.value), n = P(F(t.value), e);
+		t.value = N(t.value, n);
 	} else if (e) {
-		let n = j(N(e.value), P(t.value));
-		t.value = k(t.value, n);
+		let n = P(F(e.value), I(t.value));
+		t.value = M(t.value, n);
 	}
 }
-var oe = new class extends w {
+var se = new class extends D {
 	tokenize(e) {
-		let t = RegExp(`(\\r?\\n)|[${F}]+|[^\\S\\n\\r]+|[^${F}]`, "ug");
+		let t = RegExp(`(\\r?\\n)|[${L}]+|[^\\S\\n\\r]+|[^${L}]`, "ug");
 		return e.match(t) || [];
 	}
 }();
-function se(e, t, n) {
-	return oe.diff(e, t, n);
+function ce(e, t, n) {
+	return se.diff(e, t, n);
 }
-new class extends w {
+new class extends D {
 	constructor() {
-		super(...arguments), this.tokenize = ce;
+		super(...arguments), this.tokenize = le;
 	}
 	equals(e, t, n) {
 		return n.ignoreWhitespace ? (n.newlineIsToken && e.includes("\n") || (e = e.trim()), n.newlineIsToken && t.includes("\n") || (t = t.trim())) : n.ignoreNewlineAtEof && !n.newlineIsToken && (e.endsWith("\n") && (e = e.slice(0, -1)), t.endsWith("\n") && (t = t.slice(0, -1))), super.equals(e, t, n);
 	}
 }();
-function ce(e, t) {
+function le(e, t) {
 	t.stripTrailingCr && (e = e.replace(/\r\n/g, "\n"));
 	let n = [], r = e.split(/(\n|\r\n)/);
 	r[r.length - 1] || r.pop();
@@ -443,10 +448,10 @@ function ce(e, t) {
 	return n;
 }
 // node_modules/diff/libesm/diff/sentence.js
-function le(e) {
+function ue(e) {
 	return e == "." || e == "!" || e == "?";
 }
-new class extends w {
+new class extends D {
 	tokenize(e) {
 		let t = [], n = 0;
 		for (let r = 0; r < e.length; r++) {
@@ -454,39 +459,39 @@ new class extends w {
 				t.push(e.slice(n));
 				break;
 			}
-			if (le(e[r]) && e[r + 1].match(/\s/)) {
+			if (ue(e[r]) && e[r + 1].match(/\s/)) {
 				for (t.push(e.slice(n, r + 1)), r = n = r + 1; e[r + 1]?.match(/\s/);) r++;
 				t.push(e.slice(n, r + 1)), n = r + 1;
 			}
 		}
 		return t;
 	}
-}(), new class extends w {
+}(), new class extends D {
 	tokenize(e) {
 		return e.split(/([{}:;,]|\s+)/);
 	}
-}(), new class extends w {
+}(), new class extends D {
 	constructor() {
-		super(...arguments), this.tokenize = ce;
+		super(...arguments), this.tokenize = le;
 	}
 	get useLongestToken() {
 		return !0;
 	}
 	castInput(e, t) {
 		let { undefinedReplacement: n, stringifyReplacer: r = (e, t) => t === void 0 ? n : t } = t;
-		return typeof e == "string" ? e : JSON.stringify(I(e, null, null, r), null, "  ");
+		return typeof e == "string" ? e : JSON.stringify(R(e, null, null, r), null, "  ");
 	}
 	equals(e, t, n) {
 		return super.equals(e.replace(/,([\r\n])/g, "$1"), t.replace(/,([\r\n])/g, "$1"), n);
 	}
 }();
-function I(e, t, n, r, i) {
+function R(e, t, n, r, i) {
 	t ||= [], n ||= [], r && (e = r(i === void 0 ? "" : i, e));
 	let a = 0;
 	for (; a < t.length; a += 1) if (t[a] === e) return n[a];
 	let o;
 	if (Object.prototype.toString.call(e) === "[object Array]") {
-		for (t.push(e), o = Array(e.length), n.push(o), a = 0; a < e.length; a += 1) o[a] = I(e[a], t, n, r, String(a));
+		for (t.push(e), o = Array(e.length), n.push(o), a = 0; a < e.length; a += 1) o[a] = R(e[a], t, n, r, String(a));
 		return t.pop(), n.pop(), o;
 	}
 	if (e && e.toJSON && (e = e.toJSON()), typeof e == "object" && e) {
@@ -495,12 +500,12 @@ function I(e, t, n, r, i) {
 		for (s in e)
  /* istanbul ignore else */
 		Object.prototype.hasOwnProperty.call(e, s) && i.push(s);
-		for (i.sort(), a = 0; a < i.length; a += 1) s = i[a], o[s] = I(e[s], t, n, r, s);
+		for (i.sort(), a = 0; a < i.length; a += 1) s = i[a], o[s] = R(e[s], t, n, r, s);
 		t.pop(), n.pop();
 	} else o = e;
 	return o;
 }
-new class extends w {
+new class extends D {
 	tokenize(e) {
 		return e.slice();
 	}
@@ -511,8 +516,21 @@ new class extends w {
 		return e;
 	}
 }();
+function de(e) {
+	return e && e.replace(/\\/g, "/");
+}
+function fe(e) {
+	let t, n, r, i = 0;
+	for (t = 0, r = e.length; t < r; t++) n = e.charCodeAt(t), i = (i << 5) - i + n, i |= 0;
+	return i;
+}
+function pe(e) {
+	let t = e.length, n = -1e400;
+	for (let r = 0; r < t; r++) n = Math.max(n, e[r]);
+	return n;
+}
 // node_modules/diff2html/lib-esm/rematch.js
-function ue(e, t) {
+function me(e, t) {
 	if (e.length === 0) return t.length;
 	if (t.length === 0) return e.length;
 	let n = [], r = 0;
@@ -522,13 +540,13 @@ function ue(e, t) {
 	for (r = 1; r <= t.length; r++) for (i = 1; i <= e.length; i++) t.charAt(r - 1) === e.charAt(i - 1) ? n[r][i] = n[r - 1][i - 1] : n[r][i] = Math.min(n[r - 1][i - 1] + 1, Math.min(n[r][i - 1] + 1, n[r - 1][i] + 1));
 	return n[t.length][e.length];
 }
-function L(e) {
+function z(e) {
 	return (t, n) => {
 		let r = e(t).trim(), i = e(n).trim();
-		return ue(r, i) / (r.length + i.length);
+		return me(r, i) / (r.length + i.length);
 	};
 }
-function R(e) {
+function B(e) {
 	function t(t, n, r = /* @__PURE__ */ new Map()) {
 		let i = 1e400, a;
 		for (let o = 0; o < t.length; ++o) for (let s = 0; s < n.length; ++s) {
@@ -550,37 +568,37 @@ function R(e) {
 	return n;
 }
 // node_modules/diff2html/lib-esm/render-utils.js
-var z = {
+var V = {
 	INSERTS: "d2h-ins",
 	DELETES: "d2h-del",
 	CONTEXT: "d2h-cntx",
 	INFO: "d2h-info",
 	INSERT_CHANGES: "d2h-ins d2h-change",
 	DELETE_CHANGES: "d2h-del d2h-change"
-}, B = {
+}, H = {
 	matching: d.NONE,
 	matchWordsThreshold: .25,
 	maxLineLengthHighlight: 1e4,
 	diffStyle: f.WORD,
 	colorScheme: p.LIGHT
-}, V = "/", de = L((e) => e.value), fe = R(de);
-function H(e) {
+}, U = "/", he = z((e) => e.value), ge = B(he);
+function W(e) {
 	return e.indexOf("dev/null") !== -1;
 }
-function pe(e) {
+function _e(e) {
 	return e.replace(/(<ins[^>]*>((.|\n)*?)<\/ins>)/g, "");
 }
-function me(e) {
+function ve(e) {
 	return e.replace(/(<del[^>]*>((.|\n)*?)<\/del>)/g, "");
 }
-function U(e) {
+function G(e) {
 	switch (e) {
-		case l.CONTEXT: return z.CONTEXT;
-		case l.INSERT: return z.INSERTS;
-		case l.DELETE: return z.DELETES;
+		case l.CONTEXT: return V.CONTEXT;
+		case l.INSERT: return V.INSERTS;
+		case l.DELETE: return V.DELETES;
 	}
 }
-function W(e) {
+function K(e) {
 	switch (e) {
 		case p.DARK: return "d2h-dark-color-scheme";
 		case p.AUTO: return "d2h-auto-color-scheme";
@@ -588,98 +606,98 @@ function W(e) {
 		default: return "d2h-light-color-scheme";
 	}
 }
-function he(e) {
+function ye(e) {
 	return e ? 2 : 1;
 }
-function G(e) {
+function q(e) {
 	return e.slice(0).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;").replace(/\//g, "&#x2F;");
 }
-function K(e, t, n = !0) {
-	let r = he(t);
+function J(e, t, n = !0) {
+	let r = ye(t);
 	return {
 		prefix: e.substring(0, r),
-		content: n ? G(e.substring(r)) : e.substring(r)
+		content: n ? q(e.substring(r)) : e.substring(r)
 	};
 }
-function q(e) {
-	let t = g(e.oldName), n = g(e.newName);
-	if (t !== n && !H(t) && !H(n)) {
-		let e = [], r = [], i = t.split(V), a = n.split(V), o = i.length, s = a.length, c = 0, l = o - 1, u = s - 1;
+function Y(e) {
+	let t = de(e.oldName), n = de(e.newName);
+	if (t !== n && !W(t) && !W(n)) {
+		let e = [], r = [], i = t.split(U), a = n.split(U), o = i.length, s = a.length, c = 0, l = o - 1, u = s - 1;
 		for (; c < l && c < u && i[c] === a[c];) e.push(a[c]), c += 1;
 		for (; l > c && u > c && i[l] === a[u];) r.unshift(a[u]), --l, --u;
-		let d = e.join(V), f = r.join(V), p = i.slice(c, l + 1).join(V), m = a.slice(c, u + 1).join(V);
+		let d = e.join(U), f = r.join(U), p = i.slice(c, l + 1).join(U), m = a.slice(c, u + 1).join(U);
 		return d.length && f.length ? d + "/{" + p + " → " + m + "}/" + f : d.length ? d + "/{" + p + " → " + m + "}" : f.length ? "{" + p + " → " + m + "}/" + f : t + " → " + n;
 	}
-	return H(n) ? t : n;
+	return W(n) ? t : n;
 }
-function J(e) {
-	return `d2h-${_(q(e)).toString().slice(-6)}`;
+function be(e) {
+	return `d2h-${fe(Y(e)).toString().slice(-6)}`;
 }
-function Y(e) {
+function xe(e) {
 	let t = "file-changed";
 	return e.isRename || e.isCopy ? t = "file-renamed" : e.isNew ? t = "file-added" : e.isDeleted ? t = "file-deleted" : e.newName !== e.oldName && (t = "file-renamed"), t;
 }
-function ge(e, t, n, r = {}) {
-	let { matching: i, maxLineLengthHighlight: a, matchWordsThreshold: o, diffStyle: s } = Object.assign(Object.assign({}, B), r), c = K(e, n, !1), l = K(t, n, !1);
+function Se(e, t, n, r = {}) {
+	let { matching: i, maxLineLengthHighlight: a, matchWordsThreshold: o, diffStyle: s } = Object.assign(Object.assign({}, H), r), c = J(e, n, !1), l = J(t, n, !1);
 	if (c.content.length > a || l.content.length > a) return {
 		oldLine: {
 			prefix: c.prefix,
-			content: G(c.content)
+			content: q(c.content)
 		},
 		newLine: {
 			prefix: l.prefix,
-			content: G(l.content)
+			content: q(l.content)
 		}
 	};
-	let u = s === "char" ? re(c.content, l.content) : se(c.content, l.content), d = [];
+	let u = s === "char" ? re(c.content, l.content) : ce(c.content, l.content), d = [];
 	if (s === "word" && i === "words") {
 		let e = u.filter((e) => e.removed);
-		fe(u.filter((e) => e.added), e).forEach((e) => {
-			e[0].length === 1 && e[1].length === 1 && de(e[0][0], e[1][0]) < o && (d.push(e[0][0]), d.push(e[1][0]));
+		ge(u.filter((e) => e.added), e).forEach((e) => {
+			e[0].length === 1 && e[1].length === 1 && he(e[0][0], e[1][0]) < o && (d.push(e[0][0]), d.push(e[1][0]));
 		});
 	}
 	let f = u.reduce((e, t) => {
-		let n = t.added ? "ins" : t.removed ? "del" : null, r = d.indexOf(t) > -1 ? " class=\"d2h-change\"" : "", i = G(t.value);
+		let n = t.added ? "ins" : t.removed ? "del" : null, r = d.indexOf(t) > -1 ? " class=\"d2h-change\"" : "", i = q(t.value);
 		return n === null ? `${e}${i}` : `${e}<${n}${r}>${i}</${n}>`;
 	}, "");
 	return {
 		oldLine: {
 			prefix: c.prefix,
-			content: pe(f)
+			content: _e(f)
 		},
 		newLine: {
 			prefix: l.prefix,
-			content: me(f)
+			content: ve(f)
 		}
 	};
 }
 // node_modules/diff2html/lib-esm/file-list-renderer.js
-var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = class {
+var Ce = "file-summary", we = "icon", Te = { colorScheme: H.colorScheme }, Ee = class {
 	constructor(e, t = {}) {
-		this.hoganUtils = e, this.config = Object.assign(Object.assign({}, ye), t);
+		this.hoganUtils = e, this.config = Object.assign(Object.assign({}, Te), t);
 	}
 	render(e) {
-		let t = e.map((e) => this.hoganUtils.render(_e, "line", {
-			fileHtmlId: J(e),
+		let t = e.map((e) => this.hoganUtils.render(Ce, "line", {
+			fileHtmlId: be(e),
 			oldName: e.oldName,
 			newName: e.newName,
-			fileName: q(e),
+			fileName: Y(e),
 			deletedLines: "-" + e.deletedLines,
 			addedLines: "+" + e.addedLines
-		}, { fileIcon: this.hoganUtils.template(ve, Y(e)) })).join("\n");
-		return this.hoganUtils.render(_e, "wrapper", {
-			colorScheme: W(this.config.colorScheme),
+		}, { fileIcon: this.hoganUtils.template(we, xe(e)) })).join("\n");
+		return this.hoganUtils.render(Ce, "wrapper", {
+			colorScheme: K(this.config.colorScheme),
 			filesNumber: e.length,
 			files: t
 		});
 	}
-}, xe = Object.assign(Object.assign({}, B), {
+}, De = Object.assign(Object.assign({}, H), {
 	renderNothingWhenEmpty: !1,
 	matchingMaxComparisons: 2500,
 	maxLineSizeInBlockForComparison: 200
-}), X = "generic", Se = "line-by-line", Ce = "icon", we = "tag", Te = class {
+}), X = "generic", Oe = "line-by-line", ke = "icon", Ae = "tag", je = class {
 	constructor(e, t = {}) {
-		this.hoganUtils = e, this.config = Object.assign(Object.assign({}, xe), t);
+		this.hoganUtils = e, this.config = Object.assign(Object.assign({}, De), t);
 	}
 	render(e) {
 		let t = e.map((e) => {
@@ -687,18 +705,18 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 			return t = e.blocks.length ? this.generateFileHtml(e) : this.generateEmptyDiff(), this.makeFileDiffHtml(e, t);
 		}).join("\n");
 		return this.hoganUtils.render(X, "wrapper", {
-			colorScheme: W(this.config.colorScheme),
+			colorScheme: K(this.config.colorScheme),
 			content: t
 		});
 	}
 	makeFileDiffHtml(e, t) {
 		if (this.config.renderNothingWhenEmpty && Array.isArray(e.blocks) && e.blocks.length === 0) return "";
-		let n = this.hoganUtils.template(Se, "file-diff"), r = this.hoganUtils.template(X, "file-path"), i = this.hoganUtils.template(Ce, "file"), a = this.hoganUtils.template(we, Y(e));
+		let n = this.hoganUtils.template(Oe, "file-diff"), r = this.hoganUtils.template(X, "file-path"), i = this.hoganUtils.template(ke, "file"), a = this.hoganUtils.template(Ae, xe(e));
 		return n.render({
 			file: e,
-			fileHtmlId: J(e),
+			fileHtmlId: be(e),
 			diffs: t,
-			filePath: r.render({ fileDiffName: q(e) }, {
+			filePath: r.render({ fileDiffName: Y(e) }, {
 				fileIcon: i,
 				fileTag: a
 			})
@@ -707,15 +725,15 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 	generateEmptyDiff() {
 		return this.hoganUtils.render(X, "empty-diff", {
 			contentClass: "d2h-code-line",
-			CSSLineClass: z
+			CSSLineClass: V
 		});
 	}
 	generateFileHtml(e) {
-		let t = R(L((t) => K(t.content, e.isCombined).content));
+		let t = B(z((t) => J(t.content, e.isCombined).content));
 		return e.blocks.map((n) => {
 			let r = this.hoganUtils.render(X, "block-header", {
-				CSSLineClass: z,
-				blockHeader: e.isTooBig ? n.header : G(n.header),
+				CSSLineClass: V,
+				blockHeader: e.isTooBig ? n.header : q(n.header),
 				lineClass: "d2h-code-linenumber",
 				contentClass: "d2h-code-line"
 			});
@@ -725,9 +743,9 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 					r += i, r += a;
 				});
 				else if (n.length) n.forEach((t) => {
-					let { prefix: n, content: i } = K(t.content, e.isCombined);
+					let { prefix: n, content: i } = J(t.content, e.isCombined);
 					r += this.generateSingleLineHtml(e, {
-						type: z.CONTEXT,
+						type: V.CONTEXT,
 						prefix: n,
 						content: i,
 						oldNumber: t.oldNumber,
@@ -766,7 +784,7 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 		]), n = [], r = []), t;
 	}
 	applyRematchMatching(e, t, n) {
-		let r = e.length * t.length, i = v(e.concat(t).map((e) => e.content.length));
+		let r = e.length * t.length, i = pe(e.concat(t).map((e) => e.content.length));
 		return r < this.config.matchingMaxComparisons && i < this.config.maxLineSizeInBlockForComparison && (this.config.matching === "lines" || this.config.matching === "words") ? n(e, t) : [[e, t]];
 	}
 	processChangedLines(e, t, n, r) {
@@ -775,17 +793,17 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 			left: ""
 		}, a = Math.max(n.length, r.length);
 		for (let o = 0; o < a; o++) {
-			let a = n[o], s = r[o], c = a !== void 0 && s !== void 0 ? ge(a.content, s.content, t, this.config) : void 0, l = a !== void 0 && a.oldNumber !== void 0 ? Object.assign(Object.assign({}, c === void 0 ? Object.assign(Object.assign({}, K(a.content, t)), { type: U(a.type) }) : {
+			let a = n[o], s = r[o], c = a !== void 0 && s !== void 0 ? Se(a.content, s.content, t, this.config) : void 0, l = a !== void 0 && a.oldNumber !== void 0 ? Object.assign(Object.assign({}, c === void 0 ? Object.assign(Object.assign({}, J(a.content, t)), { type: G(a.type) }) : {
 				prefix: c.oldLine.prefix,
 				content: c.oldLine.content,
-				type: z.DELETE_CHANGES
+				type: V.DELETE_CHANGES
 			}), {
 				oldNumber: a.oldNumber,
 				newNumber: a.newNumber
-			}) : void 0, u = s !== void 0 && s.newNumber !== void 0 ? Object.assign(Object.assign({}, c === void 0 ? Object.assign(Object.assign({}, K(s.content, t)), { type: U(s.type) }) : {
+			}) : void 0, u = s !== void 0 && s.newNumber !== void 0 ? Object.assign(Object.assign({}, c === void 0 ? Object.assign(Object.assign({}, J(s.content, t)), { type: G(s.type) }) : {
 				prefix: c.newLine.prefix,
 				content: c.newLine.content,
-				type: z.INSERT_CHANGES
+				type: V.INSERT_CHANGES
 			}), {
 				oldNumber: s.oldNumber,
 				newNumber: s.newNumber
@@ -802,7 +820,7 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 	}
 	generateSingleLineHtml(e, t) {
 		if (t === void 0) return "";
-		let n = this.hoganUtils.render(Se, "numbers", {
+		let n = this.hoganUtils.render(Oe, "numbers", {
 			oldNumber: t.oldNumber || "",
 			newNumber: t.newNumber || ""
 		});
@@ -817,13 +835,13 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 			file: e
 		});
 	}
-}, Ee = Object.assign(Object.assign({}, B), {
+}, Me = Object.assign(Object.assign({}, H), {
 	renderNothingWhenEmpty: !1,
 	matchingMaxComparisons: 2500,
 	maxLineSizeInBlockForComparison: 200
-}), Z = "generic", De = "side-by-side", Oe = "icon", ke = "tag", Ae = class {
+}), Z = "generic", Ne = "side-by-side", Pe = "icon", Fe = "tag", Ie = class {
 	constructor(e, t = {}) {
-		this.hoganUtils = e, this.config = Object.assign(Object.assign({}, Ee), t);
+		this.hoganUtils = e, this.config = Object.assign(Object.assign({}, Me), t);
 	}
 	render(e) {
 		let t = e.map((e) => {
@@ -831,18 +849,18 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 			return t = e.blocks.length ? this.generateFileHtml(e) : this.generateEmptyDiff(), this.makeFileDiffHtml(e, t);
 		}).join("\n");
 		return this.hoganUtils.render(Z, "wrapper", {
-			colorScheme: W(this.config.colorScheme),
+			colorScheme: K(this.config.colorScheme),
 			content: t
 		});
 	}
 	makeFileDiffHtml(e, t) {
 		if (this.config.renderNothingWhenEmpty && Array.isArray(e.blocks) && e.blocks.length === 0) return "";
-		let n = this.hoganUtils.template(De, "file-diff"), r = this.hoganUtils.template(Z, "file-path"), i = this.hoganUtils.template(Oe, "file"), a = this.hoganUtils.template(ke, Y(e));
+		let n = this.hoganUtils.template(Ne, "file-diff"), r = this.hoganUtils.template(Z, "file-path"), i = this.hoganUtils.template(Pe, "file"), a = this.hoganUtils.template(Fe, xe(e));
 		return n.render({
 			file: e,
-			fileHtmlId: J(e),
+			fileHtmlId: be(e),
 			diffs: t,
-			filePath: r.render({ fileDiffName: q(e) }, {
+			filePath: r.render({ fileDiffName: Y(e) }, {
 				fileIcon: i,
 				fileTag: a
 			})
@@ -853,12 +871,12 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 			right: "",
 			left: this.hoganUtils.render(Z, "empty-diff", {
 				contentClass: "d2h-code-side-line",
-				CSSLineClass: z
+				CSSLineClass: V
 			})
 		};
 	}
 	generateFileHtml(e) {
-		let t = R(L((t) => K(t.content, e.isCombined).content));
+		let t = B(z((t) => J(t.content, e.isCombined).content));
 		return e.blocks.map((n) => {
 			let r = {
 				left: this.makeHeaderHtml(n.header, e),
@@ -870,13 +888,13 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 					r.left += i, r.right += a;
 				});
 				else if (n.length) n.forEach((t) => {
-					let { prefix: n, content: i } = K(t.content, e.isCombined), { left: a, right: o } = this.generateLineHtml({
-						type: z.CONTEXT,
+					let { prefix: n, content: i } = J(t.content, e.isCombined), { left: a, right: o } = this.generateLineHtml({
+						type: V.CONTEXT,
 						prefix: n,
 						content: i,
 						number: t.oldNumber
 					}, {
-						type: z.CONTEXT,
+						type: V.CONTEXT,
 						prefix: n,
 						content: i,
 						number: t.newNumber
@@ -921,13 +939,13 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 		]), n = [], r = []), t;
 	}
 	applyRematchMatching(e, t, n) {
-		let r = e.length * t.length, i = v(e.concat(t).map((e) => e.content.length));
+		let r = e.length * t.length, i = pe(e.concat(t).map((e) => e.content.length));
 		return r < this.config.matchingMaxComparisons && i < this.config.maxLineSizeInBlockForComparison && (this.config.matching === "lines" || this.config.matching === "words") ? n(e, t) : [[e, t]];
 	}
 	makeHeaderHtml(e, t) {
 		return this.hoganUtils.render(Z, "block-header", {
-			CSSLineClass: z,
-			blockHeader: t?.isTooBig ? e : G(e),
+			CSSLineClass: V,
+			blockHeader: t?.isTooBig ? e : q(e),
 			lineClass: "d2h-code-side-linenumber",
 			contentClass: "d2h-code-side-line"
 		});
@@ -938,14 +956,14 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 			left: ""
 		}, i = Math.max(t.length, n.length);
 		for (let a = 0; a < i; a++) {
-			let i = t[a], o = n[a], s = i !== void 0 && o !== void 0 ? ge(i.content, o.content, e, this.config) : void 0, c = i !== void 0 && i.oldNumber !== void 0 ? Object.assign(Object.assign({}, s === void 0 ? Object.assign(Object.assign({}, K(i.content, e)), { type: U(i.type) }) : {
+			let i = t[a], o = n[a], s = i !== void 0 && o !== void 0 ? Se(i.content, o.content, e, this.config) : void 0, c = i !== void 0 && i.oldNumber !== void 0 ? Object.assign(Object.assign({}, s === void 0 ? Object.assign(Object.assign({}, J(i.content, e)), { type: G(i.type) }) : {
 				prefix: s.oldLine.prefix,
 				content: s.oldLine.content,
-				type: z.DELETE_CHANGES
-			}), { number: i.oldNumber }) : void 0, l = o !== void 0 && o.newNumber !== void 0 ? Object.assign(Object.assign({}, s === void 0 ? Object.assign(Object.assign({}, K(o.content, e)), { type: U(o.type) }) : {
+				type: V.DELETE_CHANGES
+			}), { number: i.oldNumber }) : void 0, l = o !== void 0 && o.newNumber !== void 0 ? Object.assign(Object.assign({}, s === void 0 ? Object.assign(Object.assign({}, J(o.content, e)), { type: G(o.type) }) : {
 				prefix: s.newLine.prefix,
 				content: s.newLine.content,
-				type: z.INSERT_CHANGES
+				type: V.INSERT_CHANGES
 			}), { number: o.newNumber }) : void 0, { left: u, right: d } = this.generateLineHtml(c, l);
 			r.left += u, r.right += d;
 		}
@@ -960,7 +978,7 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 	generateSingleHtml(e) {
 		let t = "d2h-code-side-linenumber", n = "d2h-code-side-line";
 		return this.hoganUtils.render(Z, "line", {
-			type: e?.type || `${z.CONTEXT} d2h-emptyplaceholder`,
+			type: e?.type || `${V.CONTEXT} d2h-emptyplaceholder`,
 			lineClass: e === void 0 ? `${t} d2h-code-side-emptyplaceholder` : t,
 			contentClass: e === void 0 ? `${n} d2h-code-side-emptyplaceholder` : n,
 			prefix: e?.prefix === " " ? "&nbsp;" : e?.prefix,
@@ -968,7 +986,7 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 			lineNumber: e?.number
 		});
 	}
-}, je = /* @__PURE__ */ o(((e) => {
+}, Le = /* @__PURE__ */ o(((e) => {
 	(function(e) {
 		var t = /\S/, n = /\"/g, r = /\n/g, i = /\r/g, a = /\\/g, o = /\u2028/, s = /\u2029/;
 		e.tags = {
@@ -1001,11 +1019,11 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 				else t || h.push({ tag: "\n" });
 				g = !1, v = h.length;
 			}
-			function ee(e, t) {
+			function w(e, t) {
 				var n = "=" + b, r = e.indexOf(n, t), i = l(e.substring(e.indexOf("=", t) + 1, r)).split(" ");
 				return y = i[0], b = i[i.length - 1], r + n.length - 1;
 			}
-			for (r && (r = r.split(" "), y = r[0], b = r[1]), _ = 0; _ < i; _++) d == a ? u(y, n, _) ? (--_, x(), d = o) : n.charAt(_) == "\n" ? C(g) : m += n.charAt(_) : d == o ? (_ += y.length - 1, p = e.tags[n.charAt(_ + 1)], f = p ? n.charAt(_ + 1) : "_v", f == "=" ? (_ = ee(n, _), d = a) : (p && _++, d = s), g = _) : u(b, n, _) ? (h.push({
+			for (r && (r = r.split(" "), y = r[0], b = r[1]), _ = 0; _ < i; _++) d == a ? u(y, n, _) ? (--_, x(), d = o) : n.charAt(_) == "\n" ? C(g) : m += n.charAt(_) : d == o ? (_ += y.length - 1, p = e.tags[n.charAt(_ + 1)], f = p ? n.charAt(_ + 1) : "_v", f == "=" ? (_ = w(n, _), d = a) : (p && _++, d = s), g = _) : u(b, n, _) ? (h.push({
 				tag: f,
 				n: l(m),
 				otag: y,
@@ -1172,7 +1190,7 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 			return i = this.generate(this.parse(this.scan(t, n.delimiters), t, n), t, n), this.cache[r] = i;
 		};
 	})(e === void 0 ? Hogan : e);
-})), Me = /* @__PURE__ */ o(((e) => {
+})), Re = /* @__PURE__ */ o(((e) => {
 	(function(e) {
 		e.Template = function(e, t, n, r) {
 			e ||= {}, this.r = e.code || this.r, this.c = n, this.options = r || {}, this.text = t || "", this.partials = e.partials || {}, this.subs = e.subs || {}, this.buf = "";
@@ -1284,8 +1302,8 @@ var _e = "file-summary", ve = "icon", ye = { colorScheme: B.colorScheme }, be = 
 		};
 	})(e === void 0 ? {} : e);
 })), Q = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
-	var n = je();
-	n.Template = Me().Template, n.template = n.Template, t.exports = n;
+	var n = Le();
+	n.Template = Re().Template, n.template = n.Template, t.exports = n;
 })))()), $ = {};
 $["file-summary-line"] = new Q.Template({
 	code: function(e, t, n) {
@@ -1443,7 +1461,7 @@ $["file-summary-line"] = new Q.Template({
 	subs: {}
 });
 // node_modules/diff2html/lib-esm/hoganjs-utils.js
-var Ne = class {
+var ze = class {
 	constructor({ compiledTemplates: e = {}, rawTemplates: t = {} }) {
 		let n = Object.entries(t).reduce((e, [t, n]) => {
 			let r = Q.compile(n, { asString: !1 });
@@ -1468,16 +1486,16 @@ var Ne = class {
 	templateKey(e, t) {
 		return `${e}-${t}`;
 	}
-}, Pe = Object.assign(Object.assign(Object.assign({}, xe), Ee), {
+}, Be = Object.assign(Object.assign(Object.assign({}, De), Me), {
 	outputFormat: u.LINE_BY_LINE,
 	drawFileList: !0
 });
-function Fe(e, t = {}) {
-	let n = Object.assign(Object.assign({}, Pe), t), r = typeof e == "string" ? te(e, n) : e, i = new Ne(n), { colorScheme: a } = n, o = { colorScheme: a };
-	return (n.drawFileList ? new be(i, o).render(r) : "") + (n.outputFormat === "side-by-side" ? new Ae(i, n).render(r) : new Te(i, n).render(r));
+function Ve(e, t = {}) {
+	let n = Object.assign(Object.assign({}, Be), t), r = typeof e == "string" ? te(e, n) : e, i = new ze(n), { colorScheme: a } = n, o = { colorScheme: a };
+	return (n.drawFileList ? new Ee(i, o).render(r) : "") + (n.outputFormat === "side-by-side" ? new Ie(i, n).render(r) : new je(i, n).render(r));
 }
 // resources/js/index.js
-function Ie({ diff: e, options: t, colorScheme: n }) {
+function He({ diff: e, options: t, colorScheme: n }) {
 	return {
 		observer: null,
 		renderedColorScheme: null,
@@ -1497,11 +1515,11 @@ function Ie({ diff: e, options: t, colorScheme: n }) {
 		},
 		render() {
 			let n = this.$refs.container;
-			n && (e ? (this.renderedColorScheme = this.resolveColorScheme(), n.innerHTML = Fe(e, {
+			n && (e ? (this.renderedColorScheme = this.resolveColorScheme(), n.innerHTML = Ve(e, {
 				...t,
 				colorScheme: this.renderedColorScheme
 			})) : n.innerHTML = "");
 		}
 	};
 }
-export { Ie as default };
+export { He as default };
