@@ -6,6 +6,7 @@ use Closure;
 use Filament\Infolists\Components\Entry;
 use InvalidArgumentException;
 use SebastianBergmann\Diff\Differ;
+use SebastianBergmann\Diff\Output\StrictUnifiedDiffOutputBuilder;
 use SebastianBergmann\Diff\Output\UnifiedDiffOutputBuilder;
 use Stringable;
 
@@ -254,7 +255,13 @@ class DiffEntry extends Entry
             return '';
         }
 
-        $builder = new UnifiedDiffOutputBuilder(addLineNumbers: true);
+        $builder = class_exists(UnifiedDiffOutputBuilder::class)
+            ? new UnifiedDiffOutputBuilder(addLineNumbers: true)
+            : new StrictUnifiedDiffOutputBuilder([
+                'fromFile' => 'Original',
+                'toFile' => 'New',
+                'emitDiffLineEndWarning' => true,
+            ]);
         $differ = new Differ($builder);
 
         return $differ->diff($old, $new);
