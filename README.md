@@ -39,7 +39,7 @@ Diffs are computed on the server with [sebastian/diff](https://github.com/sebast
 | PHP | 8.4+ |
 | Laravel | 12.x, 13.x |
 | Filament | 4.x, 5.x |
-| sebastian/diff | 6.x, 7.x, 8.x (shared with PHPUnit, so any PHPUnit 11–13 project works) |
+| sebastian/diff | 6.x, 7.x, 8.x, 9.x starting at 9.0.2 (shared with PHPUnit, so any PHPUnit 11–13 project works) |
 
 ## Installation
 

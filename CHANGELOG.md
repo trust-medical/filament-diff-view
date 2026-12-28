@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Support for `sebastian/diff` 9.0.2 and later 9.x releases alongside 6.x, 7.x and 8.x.
+
 ## [2.1.0] - 2026-09-28
 
 See the [upgrade guide](README.md#from-20x-to-210) before updating.

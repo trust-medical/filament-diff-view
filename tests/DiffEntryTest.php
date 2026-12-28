@@ -32,6 +32,7 @@ class DiffEntryTest extends TestCase
         // Check for standard unified diff headers and symbols
         $this->assertStringContainsString('--- Original', $diff);
         $this->assertStringContainsString('+++ New', $diff);
+        $this->assertStringContainsString('@@ -1,2 +1,3 @@', $diff);
         $this->assertStringContainsString('-Hello World', $diff);
         $this->assertStringContainsString('+Hello PHP', $diff);
         $this->assertStringContainsString('+Line 3', $diff);
